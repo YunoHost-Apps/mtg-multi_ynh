@@ -19,6 +19,7 @@ fi
 
 ynh_config_remove_systemd
 mtg_remove_reload_units
+mtg_remove_stats_units
 ynh_config_remove_logrotate
 
 #=================================================

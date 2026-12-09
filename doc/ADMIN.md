@@ -2,7 +2,14 @@
 
 Every YunoHost user automatically gets its own MTProto secret. Users retrieve it
 themselves on the app's page, which is behind the YunoHost SSO: a user only ever
-sees its own key, plus its own traffic statistics.
+sees its own key, plus its own traffic statistics. The page also provides a
+localized logout link for every user and signs out through the YunoHost 12 Portal
+API.
+
+YunoHost users in the POSIX `admins` group also see an **Admin statistics**
+section. It shows connected and recently active user counts, live server CPU/RAM/load,
+mtg-multi process CPU/RAM, proxy uptime and traffic, throttle state, and a per-user
+summary. Admins never receive any user's MTProto secret other than their own.
 
 Secrets are kept in sync automatically: creating a YunoHost user generates a new
 secret, deleting a user revokes it. Restrict who gets access with the app's
@@ -28,6 +35,29 @@ closed immediately. No sudo rule and no `exec()` from PHP is involved.
 ```bash
 systemctl status mtg-multi-reload.path
 journalctl -u mtg-multi-reload.service
+```
+
+## Persistent activity statistics
+
+The personal page merges `/stats` observations into
+`/var/www/mtg-multi/conf/activity.json`. This records the beginning of tracking
+and each current user's latest activity timestamp, survives proxy restarts, and is
+written atomically as mode `0600`, owned by the app user. Users no longer present
+in `secrets.toml` are removed from the activity data. Because the proxy's own
+`last_seen` values are in-memory, the history starts when this package revision
+first records activity.
+
+The `$app-stats.timer` unit runs every 15 minutes (first run five minutes after
+boot) and starts `$app-stats.service`. The oneshot service executes
+`/usr/bin/python3 $install_dir/stats-snapshot.py` as the app user. It fetches the
+loopback stats endpoint and atomically updates the same `activity.json`; a normal
+page load performs the same merge, so the timer preserves history even without
+portal traffic.
+
+```bash
+systemctl status mtg-multi-stats.timer mtg-multi-stats.service
+journalctl -u mtg-multi-stats.service
+stat -c '%a %U:%G' /var/www/mtg-multi/conf/activity.json
 ```
 
 ## WEB proxy mode (optional)
