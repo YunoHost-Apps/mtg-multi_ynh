@@ -132,6 +132,29 @@ mtg_remove_reload_units() {
     systemctl daemon-reload
 }
 
+mtg_add_stats_units() {
+    ynh_config_add --template="stats-snapshot.py" --destination="$install_dir/stats-snapshot.py"
+    chown "$app:$app" "$install_dir/stats-snapshot.py"
+    chmod 700 "$install_dir/stats-snapshot.py"
+
+    if [ -e "$install_dir/conf/activity.json" ]; then
+        chown "$app:$app" "$install_dir/conf/activity.json"
+        chmod 600 "$install_dir/conf/activity.json"
+    fi
+
+    ynh_config_add --template="stats.service" --destination="/etc/systemd/system/$app-stats.service"
+    ynh_config_add --template="stats.timer" --destination="/etc/systemd/system/$app-stats.timer"
+    systemctl daemon-reload
+    systemctl enable --now "$app-stats.timer" --quiet
+}
+
+mtg_remove_stats_units() {
+    systemctl disable --now "$app-stats.timer" --quiet 2>/dev/null || true
+    ynh_safe_rm "/etc/systemd/system/$app-stats.timer"
+    ynh_safe_rm "/etc/systemd/system/$app-stats.service"
+    systemctl daemon-reload
+}
+
 # The post_user_create / post_user_delete hooks live in the package's hooks/
 # folder: YunoHost installs them into /etc/yunohost/hooks.d/ itself on install,
 # upgrade and restore, and removes them on uninstall. Doing it from the scripts

@@ -8,7 +8,15 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+snapshot_server_pid=""
+cleanup() {
+    if [ -n "$snapshot_server_pid" ]; then
+        kill "$snapshot_server_pid" 2>/dev/null || true
+        wait "$snapshot_server_pid" 2>/dev/null || true
+    fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
 
 runtime="$(command -v podman || command -v docker)"
 image="docker.io/library/php:8.2-cli"
@@ -93,6 +101,19 @@ echo "PASS: other users' secrets are never rendered"
 grep -q "t.me/proxy" <<<"$out_alice" || { echo "FAIL: missing Telegram link"; exit 1; }
 grep -q "tg://proxy" <<<"$out_alice" || { echo "FAIL: missing tg:// deep link"; exit 1; }
 echo "PASS: Telegram connection links are generated"
+
+for user in alice bob; do
+    page="$(render "$user")"
+    grep -q 'href="/yunohost/sso/" id="logout-btn"' <<<"$page" \
+        || { echo "FAIL: logout fallback missing for $user"; exit 1; }
+    grep -q '/yunohost/portalapi/logout' <<<"$page" \
+        || { echo "FAIL: Portal API logout missing for $user"; exit 1; }
+done
+out_admin_logout="$("$runtime" run --rm -v "$work:/srv:z" "$image" sh -c \
+    'printf "admins:x:9999:alice\n" >> /etc/group; php /srv/render.php alice GET "" ""')"
+grep -q 'href="/yunohost/sso/" id="logout-btn"' <<<"$out_admin_logout" \
+    || { echo "FAIL: logout fallback missing for admin"; exit 1; }
+echo "PASS: regular users and admins get the YunoHost 12 logout control"
 
 # --- 2. setup instructions ---------------------------------------------
 grep -q "How to set up Telegram" <<<"$out_alice" || { echo "FAIL: no setup instructions"; exit 1; }
@@ -229,7 +250,118 @@ grep -q "198.51.100.7, 2001:db8::42" <<<"$out_stats" \
     || { echo "FAIL: Alice's active_ips not shown"; exit 1; }
 grep -q "203.0.113.99" <<<"$out_stats" \
     && { echo "FAIL: Bob's active_ips leaked to Alice"; exit 1; }
-echo "PASS: active_ips from /stats are displayed only for the logged-in user"
+grep -q '>bob<' <<<"$out_stats" \
+    && { echo "FAIL: Bob's stats username leaked to Alice"; exit 1; }
+grep -q 'id="admin-stats"' <<<"$out_stats" \
+    && { echo "FAIL: non-admin sees the admin stats card"; exit 1; }
+grep -q 'Server load\|mtg-multi process load' <<<"$out_stats" \
+    && { echo "FAIL: non-admin sees server or process load"; exit 1; }
+echo "PASS: active_ips stay personal and non-admins see no admin or host statistics"
+
+# --- 9. admin live stats, /proc metrics and persisted restart state -----
+out_admin_live="$("$runtime" run --rm -v "$work:/srv:z" "$image" sh -c '
+    printf "admins:x:9999:alice\n" >> /etc/group
+    cp /bin/sleep /tmp/mtg-multi
+    /tmp/mtg-multi 10 & dummy=$!
+    php -S 127.0.0.1:19090 -t /srv/stats >/dev/null 2>&1 & server=$!
+    until php -r "@fsockopen(\"127.0.0.1\", 19090) or exit(1);" 2>/dev/null; do :; done
+    php /srv/render.php alice GET "" ""
+    result=$?
+    kill "$server" "$dummy" 2>/dev/null || true
+    exit "$result"
+' 2>&1)"
+grep -q 'id="admin-stats"' <<<"$out_admin_live" \
+    || { echo "FAIL: admin does not see the admin stats card"; exit 1; }
+for metric in connected-now active-day active-week active-month; do
+    grep -q "data-metric=\"$metric\">2<" <<<"$out_admin_live" \
+        || { echo "FAIL: admin metric $metric was not 2 from live stats"; exit 1; }
+done
+grep -q 'Server load' <<<"$out_admin_live" \
+    || { echo "FAIL: admin server load missing"; exit 1; }
+grep -q 'mtg-multi process load' <<<"$out_admin_live" \
+    || { echo "FAIL: admin process load missing"; exit 1; }
+grep -q 'of server CPU' <<<"$out_admin_live" \
+    || { echo "FAIL: process CPU basis missing"; exit 1; }
+grep -q "$bob_secret" <<<"$out_admin_live" \
+    && { echo "FAIL: Bob's secret leaked to admin"; exit 1; }
+grep -Eq 'PHP (Warning|Notice|Deprecated)|Warning:|Notice:|Deprecated:' <<<"$out_admin_live" \
+    && { echo "FAIL: PHP warning or notice in admin rendering"; exit 1; }
+echo "PASS: admins see live activity, server/process load, and never other users' secrets"
+
+cat >"$work/stats/stats" <<'EOF'
+{
+  "started_at": "2026-11-22T10:00:00Z",
+  "uptime_seconds": 120,
+  "total_connections": 0,
+  "users": {
+    "alice": {"connections": 0, "bytes_in": 2048, "bytes_out": 4096, "last_seen": null},
+    "bob": {"connections": 0, "bytes_in": 1024, "bytes_out": 1024, "last_seen": null}
+  }
+}
+EOF
+out_admin_restart="$("$runtime" run --rm -v "$work:/srv:z" "$image" sh -c '
+    printf "admins:x:9999:alice\n" >> /etc/group
+    php -S 127.0.0.1:19090 -t /srv/stats >/dev/null 2>&1 & server=$!
+    until php -r "@fsockopen(\"127.0.0.1\", 19090) or exit(1);" 2>/dev/null; do :; done
+    php /srv/render.php alice GET "" ""
+    result=$?
+    kill "$server" 2>/dev/null || true
+    exit "$result"
+' 2>&1)"
+for metric in active-day active-week active-month; do
+    grep -q "data-metric=\"$metric\">2<" <<<"$out_admin_restart" \
+        || { echo "FAIL: persisted restart metric $metric was not 2"; exit 1; }
+done
+grep -q 'data-metric="connected-now">0<' <<<"$out_admin_restart" \
+    || { echo "FAIL: live connected count was not reset to zero"; exit 1; }
+echo "PASS: persisted activity survives a restart with null live last_seen values"
+
+# --- 10. standalone activity snapshot helper ---------------------------
+mkdir -p "$work/snapshot/app/conf" "$work/snapshot/stats"
+cat >"$work/snapshot/app/conf/secrets.toml" <<EOF
+"alice" = "$alice_secret"
+"bob" = "$bob_secret"
+EOF
+cat >"$work/snapshot/app/conf/activity.json" <<EOF
+{"since":1,"last_seen":{"alice":100,"deleted":999}}
+EOF
+cat >"$work/snapshot/stats/stats" <<'EOF'
+{
+  "users": {
+    "alice": {"connections": 0, "last_seen": "2026-12-01T12:00:00Z"},
+    "bob": {"connections": 1, "last_seen": null}
+  }
+}
+EOF
+sed -e "s|__INSTALL_DIR__|$work/snapshot/app|g" \
+    -e 's|__PORT_API__|19191|g' \
+    "$repo/conf/stats-snapshot.py" >"$work/snapshot/stats-snapshot.py"
+/usr/bin/python3 -m http.server 19191 --bind 127.0.0.1 --directory "$work/snapshot/stats" \
+    >"$work/snapshot/server.log" 2>&1 &
+snapshot_server_pid=$!
+until /usr/bin/python3 -c 'import socket; s=socket.create_connection(("127.0.0.1", 19191), 0.2); s.close()' 2>/dev/null; do :; done
+/usr/bin/python3 "$work/snapshot/stats-snapshot.py"
+kill "$snapshot_server_pid"
+wait "$snapshot_server_pid" 2>/dev/null || true
+snapshot_server_pid=""
+[ "$(stat -c '%a' "$work/snapshot/app/conf/activity.json")" = "600" ] \
+    || { echo "FAIL: snapshot activity.json mode is not 600"; exit 1; }
+/usr/bin/python3 - "$work/snapshot/app/conf/activity.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    data = json.load(handle)
+assert data["since"] == 1, data
+assert data["last_seen"]["alice"] == 1796126400, data
+assert data["last_seen"]["bob"] > 1796126400, data
+assert "deleted" not in data["last_seen"], data
+PY
+if find "$work/snapshot/app/conf" -maxdepth 1 -name '.activity.json.*' | grep -q .; then
+    echo "FAIL: snapshot left a temporary activity file behind"
+    exit 1
+fi
+echo "PASS: snapshot helper merges, prunes, and atomically writes mode-600 activity.json"
 
 echo
 echo "All web-interface tests passed."
