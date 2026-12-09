@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh __APP__ persistent activity statistics
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=__APP__-stats.service
+
+[Install]
+WantedBy=timers.target

@@ -80,6 +80,7 @@ mtg_setup_web_nginx
 
 ynh_config_add_systemd
 mtg_add_reload_units
+mtg_add_stats_units
 ynh_config_add_logrotate "/var/log/$app/$app.log"
 
 yunohost service add "$app" \

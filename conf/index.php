@@ -13,9 +13,10 @@ const FRONTEND_DOMAIN = '__FRONTEND_DOMAIN__';
 const WEB_ENABLED     = '__WEB_ENABLED__' === 'true';
 const WEB_DOMAIN      = '__WEB_DOMAIN__';
 
-const SECRETS_FILE = APP_INSTALL_DIR . '/conf/secrets.toml';
-const CONFIG_FILE  = APP_INSTALL_DIR . '/conf/mtg.toml';
-const RELOAD_FILE  = APP_INSTALL_DIR . '/conf/.reload';
+const SECRETS_FILE  = APP_INSTALL_DIR . '/conf/secrets.toml';
+const CONFIG_FILE   = APP_INSTALL_DIR . '/conf/mtg.toml';
+const RELOAD_FILE   = APP_INSTALL_DIR . '/conf/.reload';
+const ACTIVITY_FILE = APP_INSTALL_DIR . '/conf/activity.json';
 
 const USER_RE = '/^[a-z0-9_.-]+$/i';
 
@@ -66,6 +67,31 @@ const STRINGS = [
         'stat_in'           => 'Received',
         'stat_out'          => 'Sent',
         'stat_active_ips'   => 'Active client IPs',
+        'logout'            => 'Log out',
+        'card_admin_stats'  => 'Admin statistics',
+        'admin_connected'   => 'Users connected now',
+        'admin_registered'  => 'Registered users',
+        'admin_connections' => 'Total active connections',
+        'active_day'        => 'Active users — past 24 hours',
+        'active_week'       => 'Active users — past 7 days',
+        'active_month'      => 'Active users — past 30 days',
+        'tracking_hint'     => 'Activity tracking started %s; 30-day history is still accumulating.',
+        'server_load'       => 'Server load',
+        'load_average'      => 'Load average (1m / 5m / 15m)',
+        'server_cpu'        => 'Server CPU',
+        'server_ram'        => 'Server RAM',
+        'process_load'      => 'mtg-multi process load',
+        'process_cpu'       => 'Process CPU',
+        'process_ram'       => 'Process RAM',
+        'process_missing'   => 'mtg-multi process is not visible',
+        'proxy_uptime'      => 'Proxy uptime',
+        'total_traffic'     => 'Total traffic (in / out)',
+        'throttle'          => 'Throttle',
+        'throttle_active'   => 'Active',
+        'throttle_inactive' => 'Inactive',
+        'user_summary'      => 'Per-user summary',
+        'username'          => 'Username',
+        'traffic'           => 'Traffic (in / out)',
         'footer_for'        => 'MTG-Multi Proxy for YunoHost',
         'copied'            => 'Copied',
         'err_403'           => '403 — Please sign in through the YunoHost portal.',
@@ -113,6 +139,31 @@ const STRINGS = [
         'stat_in'           => 'Reçu',
         'stat_out'          => 'Envoyé',
         'stat_active_ips'   => 'Adresses IP clientes actives',
+        'logout'            => 'Déconnexion',
+        'card_admin_stats'  => 'Statistiques administrateur',
+        'admin_connected'   => 'Utilisateurs connectés maintenant',
+        'admin_registered'  => 'Utilisateurs enregistrés',
+        'admin_connections' => 'Connexions actives totales',
+        'active_day'        => 'Utilisateurs actifs — dernières 24 heures',
+        'active_week'       => 'Utilisateurs actifs — 7 derniers jours',
+        'active_month'      => 'Utilisateurs actifs — 30 derniers jours',
+        'tracking_hint'     => 'Le suivi d’activité a commencé le %s ; l’historique sur 30 jours est encore en cours.',
+        'server_load'       => 'Charge du serveur',
+        'load_average'      => 'Charge moyenne (1 min / 5 min / 15 min)',
+        'server_cpu'        => 'CPU du serveur',
+        'server_ram'        => 'RAM du serveur',
+        'process_load'      => 'Charge du processus mtg-multi',
+        'process_cpu'       => 'CPU du processus',
+        'process_ram'       => 'RAM du processus',
+        'process_missing'   => 'Le processus mtg-multi n’est pas visible',
+        'proxy_uptime'      => 'Disponibilité du proxy',
+        'total_traffic'     => 'Trafic total (entrant / sortant)',
+        'throttle'          => 'Limitation',
+        'throttle_active'   => 'Active',
+        'throttle_inactive' => 'Inactive',
+        'user_summary'      => 'Résumé par utilisateur',
+        'username'          => 'Utilisateur',
+        'traffic'           => 'Trafic (entrant / sortant)',
         'footer_for'        => 'MTG-Multi Proxy pour YunoHost',
         'copied'            => 'Copié',
         'err_403'           => '403 — Connectez-vous via le portail YunoHost.',
@@ -160,6 +211,31 @@ const STRINGS = [
         'stat_in'           => 'Принято',
         'stat_out'          => 'Отправлено',
         'stat_active_ips'   => 'Активные IP клиентов',
+        'logout'            => 'Выйти',
+        'card_admin_stats'  => 'Статистика администратора',
+        'admin_connected'   => 'Подключённые сейчас пользователи',
+        'admin_registered'  => 'Зарегистрированные пользователи',
+        'admin_connections' => 'Всего активных соединений',
+        'active_day'        => 'Активные пользователи — последние 24 часа',
+        'active_week'       => 'Активные пользователи — последние 7 дней',
+        'active_month'      => 'Активные пользователи — последние 30 дней',
+        'tracking_hint'     => 'Отслеживание активности начато %s; история за 30 дней ещё накапливается.',
+        'server_load'       => 'Нагрузка сервера',
+        'load_average'      => 'Средняя нагрузка (1 / 5 / 15 минут)',
+        'server_cpu'        => 'CPU сервера',
+        'server_ram'        => 'RAM сервера',
+        'process_load'      => 'Нагрузка процесса mtg-multi',
+        'process_cpu'       => 'CPU процесса',
+        'process_ram'       => 'RAM процесса',
+        'process_missing'   => 'Процесс mtg-multi не виден',
+        'proxy_uptime'      => 'Время работы прокси',
+        'total_traffic'     => 'Общий трафик (вход / выход)',
+        'throttle'          => 'Ограничение',
+        'throttle_active'   => 'Включено',
+        'throttle_inactive' => 'Выключено',
+        'user_summary'      => 'Сводка по пользователям',
+        'username'          => 'Пользователь',
+        'traffic'           => 'Трафик (вход / выход)',
         'footer_for'        => 'MTG-Multi Proxy для YunoHost',
         'copied'            => 'Скопировано',
         'err_403'           => '403 — Требуется авторизация через портал YunoHost.',
@@ -312,6 +388,208 @@ function stats(): ?array
     return is_array($data) ? $data : null;
 }
 
+function is_admin(string $user): bool
+{
+    if (!function_exists('posix_getgrnam')) {
+        return false;
+    }
+    $grp = @posix_getgrnam('admins');
+    return is_array($grp) && in_array($user, $grp['members'] ?? [], true);
+}
+
+function last_seen_timestamp($value): int
+{
+    if (is_int($value) || is_float($value)) {
+        return max(0, (int) $value);
+    }
+    if (!is_string($value) || $value === '') {
+        return 0;
+    }
+    $seen = strtotime($value);
+    return $seen === false ? 0 : max(0, $seen);
+}
+
+function read_activity(): array
+{
+    $raw = @file_get_contents(ACTIVITY_FILE);
+    if ($raw === false) {
+        return ['since' => 0, 'last_seen' => []];
+    }
+    $data = json_decode($raw, true);
+    if (!is_array($data) || !is_array($data['last_seen'] ?? null)) {
+        return ['since' => 0, 'last_seen' => []];
+    }
+    return [
+        'since' => is_int($data['since'] ?? null) && $data['since'] > 0 ? $data['since'] : 0,
+        'last_seen' => $data['last_seen'],
+    ];
+}
+
+function merge_activity(?array $live, array $secrets): array
+{
+    $now = time();
+    $existed = is_file(ACTIVITY_FILE);
+    $stored = read_activity();
+    $merged = [];
+    foreach ($stored['last_seen'] as $name => $seen) {
+        $timestamp = last_seen_timestamp($seen);
+        if (isset($secrets[$name]) && $timestamp > 0) {
+            $merged[$name] = $timestamp;
+        }
+    }
+
+    if (is_array($live)) {
+        foreach (($live['users'] ?? []) as $name => $user_stats) {
+            if (!isset($secrets[$name]) || !is_array($user_stats)) {
+                continue;
+            }
+            $seen = last_seen_timestamp($user_stats['last_seen'] ?? null);
+            if ((int) ($user_stats['connections'] ?? 0) > 0) {
+                $seen = $now;
+            }
+            if ($seen > 0) {
+                $merged[$name] = max($merged[$name] ?? 0, $seen);
+            }
+        }
+    }
+
+    ksort($merged);
+    $activity = [
+        'since' => $stored['since'] > 0 ? $stored['since'] : $now,
+        'last_seen' => $merged,
+    ];
+    if (!$existed || $stored !== $activity) {
+        $json = json_encode($activity, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (is_string($json)) {
+            write_atomic(ACTIVITY_FILE, $json . "\n");
+        }
+    }
+    return $activity;
+}
+
+function proc_cpu_ticks(): ?array
+{
+    $line = @file('/proc/stat', FILE_IGNORE_NEW_LINES);
+    if (!is_array($line) || !isset($line[0]) || !str_starts_with($line[0], 'cpu ')) {
+        return null;
+    }
+    $values = preg_split('/\s+/', trim(substr($line[0], 4)));
+    if (!is_array($values) || count($values) < 4) {
+        return null;
+    }
+    $values = array_map('intval', $values);
+    return [
+        'total' => array_sum($values),
+        'idle' => $values[3] + ($values[4] ?? 0),
+    ];
+}
+
+function cpu_cores(): int
+{
+    $raw = @file_get_contents('/proc/cpuinfo');
+    return $raw !== false ? max(1, preg_match_all('/^processor\s*:/m', $raw)) : 1;
+}
+
+function process_samples(): array
+{
+    $samples = [];
+    $files = glob('/proc/[0-9]*/comm') ?: [];
+    foreach ($files as $file) {
+        $comm = trim((string) @file_get_contents($file));
+        if ($comm !== 'mtg-multi') {
+            continue;
+        }
+        $pid_dir = dirname($file);
+        $stat = @file_get_contents($pid_dir . '/stat');
+        $status = @file_get_contents($pid_dir . '/status');
+        if (!is_string($stat) || !is_string($status)) {
+            continue;
+        }
+        $close = strrpos($stat, ')');
+        if ($close === false) {
+            continue;
+        }
+        $fields = preg_split('/\s+/', trim(substr($stat, $close + 1)));
+        if (!is_array($fields) || count($fields) <= 12) {
+            continue;
+        }
+        preg_match('/^VmRSS:\s+(\d+)\s+kB$/m', $status, $rss_match);
+        $samples[basename($pid_dir)] = [
+            'ticks' => (int) $fields[11] + (int) $fields[12],
+            'rss_kib' => isset($rss_match[1]) ? (int) $rss_match[1] : 0,
+        ];
+    }
+    return $samples;
+}
+
+function server_and_process_load(): array
+{
+    $cores = cpu_cores();
+    $cpu_before = proc_cpu_ticks();
+    $process_before = process_samples();
+    usleep(200000);
+    $cpu_after = proc_cpu_ticks();
+    $process_after = process_samples();
+
+    $cpu_percent = 0.0;
+    $total_delta = 0;
+    if ($cpu_before !== null && $cpu_after !== null) {
+        $total_delta = max(0, $cpu_after['total'] - $cpu_before['total']);
+        $idle_delta = max(0, $cpu_after['idle'] - $cpu_before['idle']);
+        if ($total_delta > 0) {
+            $cpu_percent = 100 * ($total_delta - $idle_delta) / $total_delta;
+        }
+    }
+
+    $process_ticks = 0;
+    foreach ($process_after as $pid => $sample) {
+        $process_ticks += max(0, $sample['ticks'] - ($process_before[$pid]['ticks'] ?? $sample['ticks']));
+    }
+    $process_cpu = $total_delta > 0 ? 100 * $process_ticks / $total_delta : 0.0;
+    $process_rss = array_sum(array_column($process_after, 'rss_kib'));
+
+    $memory = ['total_kib' => 0, 'available_kib' => 0];
+    $meminfo = @file_get_contents('/proc/meminfo');
+    if (is_string($meminfo)) {
+        preg_match('/^MemTotal:\s+(\d+)\s+kB$/m', $meminfo, $total_match);
+        preg_match('/^MemAvailable:\s+(\d+)\s+kB$/m', $meminfo, $available_match);
+        $memory['total_kib'] = isset($total_match[1]) ? (int) $total_match[1] : 0;
+        $memory['available_kib'] = isset($available_match[1]) ? (int) $available_match[1] : 0;
+    }
+    $used_kib = max(0, $memory['total_kib'] - $memory['available_kib']);
+
+    $load = sys_getloadavg();
+    return [
+        'load' => is_array($load) ? $load : [0.0, 0.0, 0.0],
+        'cores' => $cores,
+        'cpu_percent' => $cpu_percent,
+        'memory_total_kib' => $memory['total_kib'],
+        'memory_used_kib' => $used_kib,
+        'memory_percent' => $memory['total_kib'] > 0 ? 100 * $used_kib / $memory['total_kib'] : 0.0,
+        'process_count' => count($process_after),
+        'process_cpu_percent' => $process_cpu,
+        'process_cpu_one_core_percent' => $process_cpu * $cores,
+        'process_rss_kib' => $process_rss,
+        'process_rss_percent' => $memory['total_kib'] > 0 ? 100 * $process_rss / $memory['total_kib'] : 0.0,
+    ];
+}
+
+function human_duration(int $seconds): string
+{
+    $days = intdiv($seconds, 86400);
+    $hours = intdiv($seconds % 86400, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    $parts = [];
+    if ($days > 0) {
+        $parts[] = $days . 'd';
+    }
+    if ($hours > 0 || $days > 0) {
+        $parts[] = $hours . 'h';
+    }
+    $parts[] = $minutes . 'm';
+    return implode(' ', $parts);
+}
+
 function human_bytes($bytes): string
 {
     $bytes = (float) $bytes;
@@ -345,10 +623,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     exit;
 }
 
-$reset  = $_GET['reset'] ?? null;
-$secret = read_secrets()[$user] ?? null;
-$all    = stats();
-$mine   = ($all !== null && isset($all['users'][$user])) ? $all['users'][$user] : null;
+$reset   = $_GET['reset'] ?? null;
+$secrets = read_secrets();
+$secret  = $secrets[$user] ?? null;
+$all     = stats();
+$mine    = ($all !== null && isset($all['users'][$user])) ? $all['users'][$user] : null;
+$activity = $all !== null ? merge_activity($all, $secrets) : read_activity();
+$is_admin = is_admin($user);
+$system_load = $is_admin ? server_and_process_load() : null;
 
 $active_ips = [];
 if (is_array($mine['active_ips'] ?? null)) {
@@ -357,6 +639,70 @@ if (is_array($mine['active_ips'] ?? null)) {
             $active_ips[] = $ip;
         }
     }
+}
+
+$admin_stats = null;
+if ($is_admin) {
+    $now = time();
+    $live_users = is_array($all['users'] ?? null) ? $all['users'] : [];
+    $rows = [];
+    $connected_now = 0;
+    $total_connections = 0;
+    $total_in = 0;
+    $total_out = 0;
+    $throttled = false;
+    foreach (array_keys($secrets) as $name) {
+        $user_stats = is_array($live_users[$name] ?? null) ? $live_users[$name] : [];
+        $connections = max(0, (int) ($user_stats['connections'] ?? 0));
+        $seen = max(last_seen_timestamp($activity['last_seen'][$name] ?? 0), last_seen_timestamp($user_stats['last_seen'] ?? null));
+        if ($connections > 0) {
+            $connected_now++;
+            $seen = max($seen, $now);
+        }
+        $total_connections += $connections;
+        $bytes_in = max(0, (int) ($user_stats['bytes_in'] ?? 0));
+        $bytes_out = max(0, (int) ($user_stats['bytes_out'] ?? 0));
+        $total_in += $bytes_in;
+        $total_out += $bytes_out;
+        $throttled = $throttled || filter_var($user_stats['throttled'] ?? false, FILTER_VALIDATE_BOOL);
+        $rows[] = [
+            'name' => $name,
+            'connections' => $connections,
+            'bytes_in' => $bytes_in,
+            'bytes_out' => $bytes_out,
+            'last_seen' => $seen,
+        ];
+    }
+    usort($rows, static function (array $left, array $right): int {
+        return ($right['connections'] <=> $left['connections'])
+            ?: ($right['last_seen'] <=> $left['last_seen'])
+            ?: strcmp($left['name'], $right['name']);
+    });
+    $active_day = 0;
+    $active_week = 0;
+    $active_month = 0;
+    foreach ($activity['last_seen'] as $name => $seen) {
+        if (!isset($secrets[$name])) {
+            continue;
+        }
+        $timestamp = last_seen_timestamp($seen);
+        $active_day += $timestamp >= $now - 86400 ? 1 : 0;
+        $active_week += $timestamp >= $now - 7 * 86400 ? 1 : 0;
+        $active_month += $timestamp >= $now - 30 * 86400 ? 1 : 0;
+    }
+    $admin_stats = [
+        'connected' => $connected_now,
+        'registered' => count($secrets),
+        'connections' => $total_connections,
+        'day' => $active_day,
+        'week' => $active_week,
+        'month' => $active_month,
+        'rows' => $rows,
+        'bytes_in' => $total_in,
+        'bytes_out' => $total_out,
+        'uptime' => max(0, (int) ($all['uptime_seconds'] ?? 0)),
+        'throttled' => $throttled || filter_var($all['throttle_active'] ?? false, FILTER_VALIDATE_BOOL),
+    ];
 }
 
 $tg_link     = null;
@@ -428,11 +774,18 @@ if ($web_secret !== null) {
             color: var(--text-muted);
             font-size: 0.95rem;
         }
+        .topline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
         .lang-switch { font-size: 0.85rem; }
         .lang-switch a {
             color: var(--text-muted);
             text-decoration: none;
             margin-left: 8px;
+        }
+        .logout-btn {
+            color: var(--danger);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
         }
         .lang-switch a:hover { text-decoration: underline; }
         .lang-switch a.active { color: var(--accent); font-weight: 600; }
@@ -451,10 +804,7 @@ if ($web_secret !== null) {
             border-bottom: 2px solid var(--border);
         }
         .status-badge {
-            displa.full {
-            grid-column: 1 / -1;
-        }
-        .info-itemy: inline-block;
+            display: inline-block;
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 0.85rem;
@@ -472,6 +822,7 @@ if ($web_secret !== null) {
             background: var(--bg);
             border-radius: 8px;
         }
+        .info-item.full { grid-column: 1 / -1; }
         .info-item .label {
             font-size: 0.8rem;
             color: var(--text-muted);
@@ -542,6 +893,17 @@ if ($web_secret !== null) {
             color: var(--text-muted);
             margin-top: 8px;
         }
+        .admin-section { margin-top: 20px; }
+        .admin-section h3 { font-size: 1rem; margin-bottom: 10px; }
+        .table-scroll { overflow-x: auto; margin-top: 10px; }
+        .stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .stats-table th, .stats-table td {
+            border-bottom: 1px solid var(--border);
+            padding: 9px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .stats-table th { color: var(--text-muted); font-weight: 600; }
         .error-box {
             background: #fde8e8;
             border: 1px solid #f8d7da;
@@ -571,13 +933,16 @@ if ($web_secret !== null) {
         </h1>
         <div class="topline">
             <p class="subtitle"><?= t('subtitle', '<strong>' . h($user) . '</strong>') ?></p>
-            <p class="lang-switch">
-                <?php foreach (LANGS as $code => $name): ?>
-                    <a href="<?= h(base_path() . '/?lang=' . $code) ?>"
-                       class="<?= $code === $lang ? 'active' : '' ?>"
-                       lang="<?= h($code) ?>"><?= h($name) ?></a>
-                <?php endforeach; ?>
-            </p>
+            <div class="topline-actions">
+                <p class="lang-switch">
+                    <?php foreach (LANGS as $code => $name): ?>
+                        <a href="<?= h(base_path() . '/?lang=' . $code) ?>"
+                           class="<?= $code === $lang ? 'active' : '' ?>"
+                           lang="<?= h($code) ?>"><?= h($name) ?></a>
+                    <?php endforeach; ?>
+                </p>
+                <a href="/yunohost/sso/" id="logout-btn" class="logout-btn"><?= h(t('logout')) ?></a>
+            </div>
         </div>
 
         <?php if ($reset === 'ok'): ?>
@@ -693,21 +1058,21 @@ if ($web_secret !== null) {
                 <span class="status-badge offline">🔴 <?= h(t('offline')) ?></span>
                 <p style="margin-top: 12px;"><?= h(t('stats_unavailable')) ?></p>
             <?php else: ?>
+                <span class="status-badge online">🟢 <?= h(t('online')) ?></span>
+                <div class="info-grid" style="margin-top: 16px;">
                     <div class="info-item full">
                         <div class="label"><?= h(t('stat_active_ips')) ?></div>
                         <div class="value mono"><?= h($active_ips ? implode(', ', $active_ips) : '—') ?></div>
-                    </div>
-                <span class="status-badge online">🟢 <?= h(t('online')) ?></span>
-                <div class="info-grid" style="margin-top: 16px;">
-                    <div class="info-item">
-                        <div class="label"><?= h(t('stat_connections')) ?></div>
-                        <div class="value"><?= h((string) ($mine['connections'] ?? 0)) ?></div>
                     </div>
                     <div class="info-item">
                         <div class="label"><?= h(t('stat_last_seen')) ?></div>
                         <div class="value" style="font-size: 0.95rem;">
                             <?= h($mine['last_seen'] ?? '—') ?>
                         </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('stat_connections')) ?></div>
+                        <div class="value"><?= h((string) ($mine['connections'] ?? 0)) ?></div>
                     </div>
                     <div class="info-item">
                         <div class="label"><?= h(t('stat_in')) ?></div>
@@ -720,6 +1085,127 @@ if ($web_secret !== null) {
                 </div>
             <?php endif; ?>
         </div>
+
+        <?php if ($admin_stats !== null && $system_load !== null): ?>
+        <div class="card" id="admin-stats">
+            <h2><?= h(t('card_admin_stats')) ?></h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label"><?= h(t('admin_connected')) ?></div>
+                    <div class="value" data-metric="connected-now"><?= h((string) $admin_stats['connected']) ?></div>
+                </div>
+                <div class="info-item">
+                    <div class="label"><?= h(t('admin_registered')) ?></div>
+                    <div class="value"><?= h((string) $admin_stats['registered']) ?></div>
+                </div>
+                <div class="info-item">
+                    <div class="label"><?= h(t('admin_connections')) ?></div>
+                    <div class="value"><?= h((string) $admin_stats['connections']) ?></div>
+                </div>
+                <div class="info-item">
+                    <div class="label"><?= h(t('active_day')) ?></div>
+                    <div class="value" data-metric="active-day"><?= h((string) $admin_stats['day']) ?></div>
+                </div>
+                <div class="info-item">
+                    <div class="label"><?= h(t('active_week')) ?></div>
+                    <div class="value" data-metric="active-week"><?= h((string) $admin_stats['week']) ?></div>
+                </div>
+                <div class="info-item">
+                    <div class="label"><?= h(t('active_month')) ?></div>
+                    <div class="value" data-metric="active-month"><?= h((string) $admin_stats['month']) ?></div>
+                </div>
+            </div>
+            <?php if ($activity['since'] > 0 && $activity['since'] > time() - 30 * 86400): ?>
+                <p class="hint"><?= h(t('tracking_hint', date('Y-m-d', $activity['since']))) ?></p>
+            <?php endif; ?>
+
+            <section class="admin-section">
+                <h3><?= h(t('server_load')) ?></h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label"><?= h(t('load_average')) ?></div>
+                        <div class="value mono"><?= h(implode(' / ', array_map(static fn ($value) => number_format((float) $value, 2), $system_load['load']))) ?></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('server_cpu')) ?></div>
+                        <div class="value"><?= h(number_format($system_load['cpu_percent'], 1)) ?>%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('server_ram')) ?></div>
+                        <div class="value">
+                            <?= h(human_bytes($system_load['memory_used_kib'] * 1024)) ?> /
+                            <?= h(human_bytes($system_load['memory_total_kib'] * 1024)) ?>
+                            (<?= h(number_format($system_load['memory_percent'], 1)) ?>%)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section">
+                <h3><?= h(t('process_load')) ?></h3>
+                <?php if ($system_load['process_count'] < 1): ?>
+                    <p class="hint"><?= h(t('process_missing')) ?></p>
+                <?php endif; ?>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label"><?= h(t('process_cpu')) ?></div>
+                        <div class="value">
+                            <?= h(number_format($system_load['process_cpu_percent'], 2)) ?>% of server CPU
+                            (<?= h(number_format($system_load['process_cpu_one_core_percent'], 2)) ?>% of 1 core)
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('process_ram')) ?></div>
+                        <div class="value">
+                            <?= h(human_bytes($system_load['process_rss_kib'] * 1024)) ?>
+                            (<?= h(number_format($system_load['process_rss_percent'], 2)) ?>%)
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('proxy_uptime')) ?></div>
+                        <div class="value"><?= h(human_duration($admin_stats['uptime'])) ?></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label"><?= h(t('total_traffic')) ?></div>
+                        <div class="value">
+                            <?= h(human_bytes($admin_stats['bytes_in'])) ?> /
+                            <?= h(human_bytes($admin_stats['bytes_out'])) ?>
+                        </div>
+                    </div>
+                    <div class="info-item full">
+                        <div class="label"><?= h(t('throttle')) ?></div>
+                        <div class="value"><?= h(t($admin_stats['throttled'] ? 'throttle_active' : 'throttle_inactive')) ?></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="admin-section">
+                <h3><?= h(t('user_summary')) ?></h3>
+                <div class="table-scroll">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th><?= h(t('username')) ?></th>
+                                <th><?= h(t('stat_connections')) ?></th>
+                                <th><?= h(t('traffic')) ?></th>
+                                <th><?= h(t('stat_last_seen')) ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($admin_stats['rows'] as $row): ?>
+                            <tr>
+                                <td><?= h($row['name']) ?></td>
+                                <td><?= h((string) $row['connections']) ?></td>
+                                <td><?= h(human_bytes($row['bytes_in']) . ' / ' . human_bytes($row['bytes_out'])) ?></td>
+                                <td><?= h($row['last_seen'] > 0 ? date('Y-m-d H:i:s', $row['last_seen']) : '—') ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <?php endif; ?>
 
         <div class="footer">
             <?= h(t('footer_for')) ?> <?= h(APP_VERSION) ?> —
@@ -739,6 +1225,19 @@ if ($web_secret !== null) {
                 });
             });
         });
+        var logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                fetch('/yunohost/portalapi/logout', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).finally(function () {
+                    window.location.assign('/yunohost/sso/');
+                });
+            });
+        }
     </script>
 </body>
 </html>
